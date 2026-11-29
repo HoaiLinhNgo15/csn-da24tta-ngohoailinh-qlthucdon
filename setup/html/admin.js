@@ -884,10 +884,13 @@ function renderBXH(danhsachMon) {
 function renderSoLieu(like, item) {
   const soLuotThich = document.getElementById("soluotthich");
   const tenMon = document.getElementById("monduocthich");
-  if (!soLuotThich || !tenMon) return;
+  const hinhanhmon = document.getElementById("hinhanh-monduocthich");
+  if (!soLuotThich || !tenMon || !hinhanhmon) return;
 
   soLuotThich.textContent = String(like);
   tenMon.textContent = item.TenMon;
+  hinhanhmon.src = item.HinhAnh;
+  hinhanhmon.alt = item.TenMon;
 }
 
 //------------------------------------------------------------------------------

@@ -1035,6 +1035,62 @@ app.get("/api/trangchu/chitietmonan", async (req, res) => {
 
 //------------------------------------------------------------------------------
 
+//========================= TRANG CHỦ - TÌM KIẾM MÓN ĂN ========================
+app.get("/api/trangchu/timkiemmonan", async (req, res) => {
+  const rawTuKhoa = Array.isArray(req.query.tukhoa)
+    ? req.query.tukhoa[0]
+    : req.query.tukhoa;
+  const rawNgay = Array.isArray(req.query.ngay)
+    ? req.query.ngay[0]
+    : req.query.ngay;
+
+  const tuKhoaClean = String(rawTuKhoa || "").trim();
+  const ngayClean = String(rawNgay || "").trim();
+
+  if (!tuKhoaClean || !ngayClean) {
+    return res.status(400).json({
+      success: false,
+      message: "Không nhận được dữ liệu đầu vào!",
+    });
+  }
+
+  try {
+    const pool = await getConnection();
+
+    const result = await pool
+      .request()
+      .input("TuKhoa", sql.NVarChar(100), tuKhoaClean)
+      .input("NgayPhucVu", sql.Date, ngayClean).query(`
+      SELECT A.MaChiTiet, A.MaMon, A.NgayPhucVu, A.TrangThai, B.TenMon, C.TenNhom, B.HinhAnh, B.MoTa, B.GiaBan
+      FROM CHI_TIET_THUC_DON AS A
+      INNER JOIN MONAN AS B ON A.MaMon = B.MaMon
+      INNER JOIN NHOMMON AS C ON C.MaNhom = B.MaNhom
+      WHERE A.NgayPhucVu = @NgayPhucVu 
+        AND dbo.ufn_removeMark(B.TenMon) LIKE '%' + dbo.ufn_removeMark(@TuKhoa) + '%' 
+      `);
+
+    if (!result.recordset || result.recordset.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Không tìm thấy món ăn trong hệ thống!",
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: "Truy vấn CSDL thành công!",
+      data: result.recordset,
+    });
+  } catch (err) {
+    console.error("Lỗi khi truy vấn CSDL: ", err);
+    return res.status(500).json({
+      success: false,
+      message: "Lỗi truy vấn CSDL: " + err.message,
+    });
+  }
+});
+//------------------------------------------------------------------------------
+
 app.get("/", (req, res) => {
   res.send("Chào mừng bạn đến với hệ thống Quản lý Canteen!");
 });

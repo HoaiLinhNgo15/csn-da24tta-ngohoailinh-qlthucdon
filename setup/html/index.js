@@ -49,6 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (typeof khoitaoChiTietMonAn === "function") {
     khoitaoChiTietMonAn();
   }
+  if (typeof khoitao_TimKiem === "function") khoitao_TimKiem();
 });
 
 const API_BASE_URL = "http://localhost:3002";
@@ -522,6 +523,104 @@ async function ghinhanClientGheTrang(duongDan = URL_TRANGCHU || "/") {
     console.error("Không ghi nhận được lượt truy cập: ", err);
   }
 }
+
+//------------------------------------------------------------------------------
+
+//============================== TÌM KIẾM MÓN ĂN ===============================
+// Hàm kích hoạt hoạt theo thời gian
+let searchTimeOut = null;
+function debounce(fn, delay = 250) {
+  return (...args) => {
+    clearTimeout(searchTimeOut);
+    searchTimeOut = setTimeout(() => fn(...args), delay);
+  };
+}
+
+async function xulyTimKiem() {
+  const inputTimKiem = document.getElementById("timkiemmonan");
+  const containerMon = document.getElementById("container-timkiem");
+  const inputNgay = document.querySelector(
+    'input[name="ngaytrongtuan"]:checked',
+  );
+
+  if (!inputTimKiem || !containerMon) return;
+
+  const tukhoa = inputTimKiem.value.trim();
+
+  //nếu ô tìm kiếm trống thì hiển thị lại thực đơn cũ
+  if (!tukhoa) {
+    containerMon.innerHTML = "";
+    containerMon.style.display = "none";
+    if (typeof tai_ThucDon === "function") {
+      tai_ThucDon();
+    }
+    return;
+  }
+
+  const ngay = getDateOfCurrentWeek(inputNgay?.dataset?.day) || "";
+  containerMon.style.display = "block";
+  containerMon.innerHTML = "<p>Đang tìm món....</p>";
+
+  try {
+    let url = `${API_BASE_URL}/api/trangchu/timkiemmonan?tukhoa=${encodeURIComponent(tukhoa)}`;
+    if (ngay) {
+      url += `&ngay=${encodeURIComponent(ngay)}`;
+    }
+
+    const res = await fetch(url);
+    const dataSet = await res.json();
+
+    if (!res.ok || !dataSet.success || res.status === 404) {
+      containerMon.innerHTML = `<p>${dataSet.message || "Không tìm thấy món ăn phù hợp!"}</p>`;
+      return;
+    }
+
+    hienthi_DanhSachTimKiemMonAn(dataSet.data || [], containerMon);
+  } catch (err) {
+    console.error("Không kết nối được server (tìm kiếm món ăn): ", err);
+    containerMon.innerHTML = "<p>Không thể tải kết quả tìm kiếm.</p>";
+  }
+}
+
+function hienthi_DanhSachTimKiemMonAn(listMon, container) {
+  if (!listMon.length) {
+    container.innerHTML = "<p>Không có món ăn này trong thực đơn</p>";
+    return;
+  }
+
+  container.innerHTML = "";
+  listMon.forEach((mon) => {
+    const card = document.createElement("div");
+    card.className = "timkiem-card-dishes";
+    card.dataset.maMon = String(mon.MaMon || "").trim();
+    card.innerHTML = `
+    <img src="${mon.HinhAnh || ""}" alt="${mon.TenMon || ""}">
+    <div class="timkiem-thongtin-dishes">
+      <p class="timkiem-thongtin-tenmon">${mon.TenMon || ""}</p>
+      <p class="timkiem-thongtin-nhommon">${mon.TenNhom}</p>
+    </div>
+    `;
+
+    card.addEventListener("click", () => {
+      const maMon = card.dataset.maMon;
+      if (maMon && typeof showChiTietMon === "function") {
+        showChiTietMon(maMon);
+        if (typeof showPopUp === "function") {
+          showPopUp("container-detail");
+        }
+      }
+    });
+    container.appendChild(card);
+  });
+}
+
+function khoitao_TimKiem() {
+  const inputTimKiem = document.getElementById("timkiemmonan");
+  if (!inputTimKiem) return;
+
+  inputTimKiem.addEventListener("input", debounce(xulyTimKiem, 250));
+}
+//------------------------------------------------------------------------------
 
 //============================== HÀM DÙNG CHUNG ================================
 
