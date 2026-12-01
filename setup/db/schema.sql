@@ -240,3 +240,37 @@ WHERE A.MaMon = 'MA001' AND A.NgayPhucVu = '2026-11-27'
 UPDATE CHI_TIET_THUC_DON SET LuotQuanTam = LuotQuanTam + 1 WHERE MaChiTiet = 'CT001'
 EXEC sp_help 'CHI_TIET_THUC_DON';
 SELECT * FROM LUOT_TRUY_CAP_NGAY
+
+CREATE FUNCTION [dbo].[ufn_removeMark] (@text nvarchar(max))
+RETURNS nvarchar(max)
+AS
+BEGIN
+	SET @text = LOWER(@text)
+	DECLARE @textLen INT = LEN(@text)
+	IF @textLen > 0
+	BEGIN
+		DECLARE @index INT = 1
+		DECLARE @IPos INT
+		DECLARE @SIGN_CHARS NVARCHAR(100) = N'ăâđêôơưàảãạáằẳẵặắầẩẫậấèẻẽẹéềểễệếìỉĩịíòỏõọóồổỗộốờởỡợớùủũụúừửữựứỳỷỹỵýđð'
+		DECLARE @UNSIGN_CHARS varchar(100) = 'aadeoouaaaaaaaaaaaaaaaeeeeeeeeeeiiiiiooooooooooooooouuuuuuuuuuyyyyydd'
+		WHILE @index <= @textLen
+		BEGIN
+			SET @IPos = CHARINDEX(SUBSTRING(@text, @index,1), @SIGN_CHARS)
+			IF @IPos > 0
+			BEGIN
+				SET @text =	STUFF(@text, @index, 1, SUBSTRING(@UNSIGN_CHARS, @IPos,1))
+			END
+			SET @index = @index + 1
+		END
+	END
+	RETURN @text
+END
+
+DECLARE @query NVARCHAR(100)
+SET @query = N'Trà'
+
+SELECT * 
+FROM CHI_TIET_THUC_DON AS A
+LEFT JOIN MONAN AS B ON A.MaMon = B.MaMon
+INNER JOIN NHOMMON AS C ON C.MaNhom = B.MaNhom
+WHERE dbo.ufn_removeMark(B.TenMon) LIKE '%' + dbo.ufn_removeMark(@query) + '%' AND NgayPhucVu = '2026-11-22'
