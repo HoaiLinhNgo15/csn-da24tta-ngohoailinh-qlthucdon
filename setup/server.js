@@ -13,17 +13,41 @@ import { sql, getConnection } from "./db/db.js";
 //==============================================================================
 
 const app = express();
+app.use(cors());
+
+//đọc dữ liệu json gửi từ front-end
+app.use(express.json());
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-app.use(express.static(path.join(__dirname, "html")));
-app.use(express.static(path.join(__dirname, "assets")));
-app.use(cors());
 
-const uploadDir = path.join(__dirname, "images");
+// chặn người dùng truy cập trực tiếp vào server
+app.use((req, res, next) => {
+  const blocked = [
+    "/server.js",
+    "/.env",
+    "/package.json",
+    "/package-lock.json",
+  ];
+  if (blocked.includes(req.path) || req.path.startsWith("/db")) {
+    return res.status(403).send("Truy cập bị từ chối!");
+  }
+  next();
+});
+
+// đường dẫn dự án
+app.use(express.static(__dirname));
+
+// thư mục lưu ảnh
+const uploadDir = path.join(__dirname, "assets", "images");
 fs.mkdirSync(uploadDir, { recursive: true });
+app.use("/assets/images", express.static(uploadDir));
 
-app.use("/images", express.static(uploadDir));
+// app.use(express.static(path.join(__dirname, "html")));
+// app.use(express.static(path.join(__dirname, "assets")));
+
+// const uploadDir = path.join(__dirname, "images");
+// fs.mkdirSync(uploadDir, { recursive: true });
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -52,13 +76,6 @@ const upload = multer({
   fileFilter,
   limits: { fileSize: 5 * 1024 * 1024 },
 });
-
-//Khai báo port và host name;
-const port = process.env.PORT || 8082;
-const hostname = process.env.HOST_NAME;
-
-//đọc dữ liệu json gửi từ front-end
-app.use(express.json());
 
 //route cho trang login
 app.post("/api/login", async (req, res) => {
@@ -123,7 +140,7 @@ app.post("/api/createmonan", upload.single("hinhAnh"), async (req, res) => {
         message: "Vui lòng nhập đầy đủ thông tin!",
       });
     }
-    const duongdananh = `/images/${req.file.filename}`;
+    const duongdananh = `/assets/images/${req.file.filename}`;
 
     const pool = await getConnection();
 
@@ -232,7 +249,9 @@ app.put("/api/monan/:maMon", upload.single("hinhAnh"), async (req, res) => {
 
     const OldImg = existingRes.recordset[0].HinhAnh;
 
-    const DuongDanAnh = req.file ? `/images/${req.file.filename}` : OldImg;
+    const DuongDanAnh = req.file
+      ? `/assets/images/${req.file.filename}`
+      : OldImg;
 
     await pool
       .request()
@@ -247,7 +266,7 @@ app.put("/api/monan/:maMon", upload.single("hinhAnh"), async (req, res) => {
         WHERE MaMon = @MaMon
         `);
 
-    if (req.file && OldImg && OldImg.startsWith("/images/")) {
+    if (req.file && OldImg && OldImg.startsWith("/assets/images/")) {
       const oldFileName = path.basename(OldImg);
       const oldFilePath = path.join(uploadDir, oldFileName);
       fs.unlink(oldFilePath, (unlinkErr) => {
@@ -1091,11 +1110,24 @@ app.get("/api/trangchu/timkiemmonan", async (req, res) => {
   }
 });
 //------------------------------------------------------------------------------
+//Khai báo port và host name;
+const port = process.env.PORT || 8082;
+const hostname = process.env.HOST_NAME || "localhost";
+
+app.get("api/env", (req, res) => {
+  return res.json({
+    port: port,
+    hostname: hostname,
+  });
+});
 
 app.get("/", (req, res) => {
   res.send("Chào mừng bạn đến với hệ thống Quản lý Canteen!");
 });
 
-app.listen(port, () => {
-  console.log(`Server đang chạy tại: http://localhost:` + port);
+
+app.listen(port, hostname, () => {
+  console.log(
+    `Server đang chạy tại http://${hostname === "0.0.0.0" ? "localhost" : hostname}:${port}`,
+  );
 });

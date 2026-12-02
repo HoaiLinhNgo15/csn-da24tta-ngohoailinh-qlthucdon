@@ -4,8 +4,8 @@
   <head>
     <title>Thực đơn căn tin TVU</title>
     <meta charset="utf-8" />
-    <link href="css/style.css" rel="StyleSheet" />
-    <link rel="stylesheet" href="font/themify-icons/themify-icons.css" />
+    <link href="assets/css/style.css" rel="StyleSheet" />
+    <link rel="stylesheet" href="assets/font/themify-icons/themify-icons.css" />
   </head>
   <!--Hết phần head-->
 
@@ -48,7 +48,7 @@
           </div>
         </div>
         <div id="header-loginadmin">
-          <a href="login.html">Đăng nhập quản trị</a>
+          <a href="html/login.html">Đăng nhập quản trị</a>
         </div>
       </div>
 
@@ -175,7 +175,13 @@
             </div>
             <div id="thongtin-monan">
               <!-- <div id="btn-close"></i></div> -->
-              <i class="ti-close" onclick="hidePopUp('container-detail')"></i>
+              <i
+                class="ti-close"
+                onclick="
+                  hidePopUp('container-detail');
+                  tai_ThucDon();
+                "
+              ></i>
               <h2 id="tenmon-monan">Bún đậu mắm tôm</h2>
               <p id="giaban-monan">40.000 VND</p>
               <div id="buoiphucvu-monan">
@@ -246,7 +252,7 @@
               id="thu7"
             />Thứ 7</label
           >
-          <label for="chunhat"
+          <label for="thu8"
             ><input
               type="radio"
               data-day="7"
@@ -428,7 +434,7 @@
       <div id="thongtin">
         <div id="thongtin-cantin" class="footer-column">
           <div>
-            <img src="images/logoDA.png" alt="logoWeb" />
+            <img src="assets/images/logoDA.png" alt="logoWeb" />
             <h2>Căn tin<br />trường học</h2>
           </div>
           <p>
@@ -464,11 +470,11 @@
       </div>
       <div id="copy-right">
         <p>@2026 Ngô Hoài Linh. Đồ án cơ sở ngành</p>
-        <a href="loginn.html"><i class="ti-lock"></i> quản trị viên</a>
+        <a href="html/login.html"><i class="ti-lock"></i> quản trị viên</a>
       </div>
     </div>
     <!--Kết thúc footer-->
-    <script src="index.js" type="module"></script>
+    <script src="html/index.js" type="module"></script>
   </body>
   <!--Kết thúc phần Trang Webbody-->
 </html>

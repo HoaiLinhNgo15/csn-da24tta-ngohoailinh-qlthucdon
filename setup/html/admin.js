@@ -88,7 +88,8 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 //------------------------------------------------------------------------------
 
-const API_BASE_URL = "http://localhost:3002";
+import { tai_ThucDon } from "./index.js";
+
 //============================= QUẢN LÝ MÓN ĂN =================================
 //CREATE & UPDATE
 
@@ -207,11 +208,11 @@ export function capnhatMonAn() {
       formData.append("giaBan", parseFloat(_giaban));
       formData.append("maNhom", _manhom);
 
-      let url = "http://localhost:3002/api/createmonan";
+      let url = `/api/createmonan`;
       let method = "POST";
 
       if (currentEditId) {
-        url = `http://localhost:3002/api/monan/${currentEditId}`;
+        url = `/api/monan/${currentEditId}`;
         method = "PUT";
       }
 
@@ -260,10 +261,10 @@ export function capnhatMonAn() {
 //READ
 async function loadTableData() {
   try {
-    const respon = await fetch("http://localhost:3002/api/admin", {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    });
+    //const url = `${API_BASE_URL}/api/admin`;
+    const url = `/api/admin`;
+    //const url = "http://localhost:3002/api/admin";
+    const respon = await fetch(url);
     const dataset = await respon.json();
 
     if (dataset.success) {
@@ -379,7 +380,7 @@ async function xoaMonAn(maMon, tenMon = "") {
   }
 
   try {
-    const url = `${API_BASE_URL}/api/monan/${encodeURIComponent(maMon)}?cascadeThucDon = true`;
+    const url = `/api/monan/${encodeURIComponent(maMon)}?cascadeThucDon = true`;
     const response = await fetch(url, {
       method: "DELETE",
     });
@@ -415,7 +416,8 @@ async function xoaMonAn(maMon, tenMon = "") {
 // Gọi API lấy dữ liệu từ CSDL đưa vào danh mục lập thực đơn bên trái
 async function loadDataList() {
   try {
-    const response = await fetch("http://localhost:3002/api/admin", {
+    const url = `/api/admin`;
+    const response = await fetch(url, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
     });
@@ -487,7 +489,7 @@ async function tai_ChiTietThucDon() {
     //   maBuoi: maBuoi,
     // };
 
-    const url = `${API_BASE_URL}/api/monan/thucdon?ngay=${encodeURIComponent(ngay)}&maBuoi=${encodeURIComponent(maBuoi)}`;
+    const url = `/api/monan/thucdon?ngay=${encodeURIComponent(ngay)}&maBuoi=${encodeURIComponent(maBuoi)}`;
     const res = await fetch(url);
     const dataSet = await res.json();
 
@@ -509,7 +511,7 @@ async function tai_ChiTietThucDon() {
         const IMG = document.createElement("img");
         const imgSrc =
           item.HinhAnh && item.HinhAnh.startsWith("/")
-            ? `${API_BASE_URL}${item.HinhAnh}`
+            ? `${item.HinhAnh}`
             : item.HinhAnh || "";
         IMG.setAttribute("src", imgSrc);
         IMG.setAttribute("alt", listThucDon[i].TenMon);
@@ -569,7 +571,8 @@ export async function themThucDon() {
       maBuoi: maBuoi,
     };
 
-    const response = await fetch("http://localhost:3002/api/thucdon/themmon", {
+    const url = `/api/thucdon/themmon`;
+    const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(formData),
@@ -585,6 +588,7 @@ export async function themThucDon() {
 
       if (typeof lay_DanhSachLuotQuanTam === "function")
         lay_DanhSachLuotQuanTam();
+      if (typeof tai_ThucDon === "function") tai_ThucDon();
     } else {
       alert(result.message);
       console.error("Lỗi không thể thêm món vào thực đơn: ", result.message);
@@ -615,7 +619,7 @@ export async function xoaThucDon() {
     }
 
     //alert(`Mã Món: ${maMon}, ${ngay}, ${maBuoi}`);
-    const url = `${API_BASE_URL}/api/thucdon/xoamon?maMon=${encodeURIComponent(maMon)}&ngay=${encodeURIComponent(ngay)}&maBuoi=${encodeURIComponent(maBuoi)}`;
+    const url = `/api/thucdon/xoamon?maMon=${encodeURIComponent(maMon)}&ngay=${encodeURIComponent(ngay)}&maBuoi=${encodeURIComponent(maBuoi)}`;
     const response = await fetch(url, {
       method: "DELETE",
     });
@@ -630,6 +634,7 @@ export async function xoaThucDon() {
 
       if (typeof lay_DanhSachLuotQuanTam === "function")
         lay_DanhSachLuotQuanTam();
+      if (typeof tai_ThucDon === "function") tai_ThucDon();
     } else {
       alert("Xóa thất bại: " + result.message);
       return;
@@ -682,7 +687,7 @@ function renderTrangthaimon(listMon) {
       checkBox.disabled = true;
 
       try {
-        const url = `${API_BASE_URL}/api/thucdon/capnhattrangthai?ngay=${encodeURIComponent(item.NgayPhucVu)}&maBuoi=${encodeURIComponent(item.MaBuoi)}`;
+        const url = `/api/thucdon/capnhattrangthai?ngay=${encodeURIComponent(item.NgayPhucVu)}&maBuoi=${encodeURIComponent(item.MaBuoi)}`;
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -697,6 +702,7 @@ function renderTrangthaimon(listMon) {
           throw new Error(result.message || "Cập nhật trạng thái thất bại!");
         }
         item.Trangthai = trangthaiMoi;
+        if (typeof tai_ThucDon === "function") tai_ThucDon();
       } catch (err) {
         console.error("Lỗi cập nhật trạng thái: ", err);
         checkBox.checked = !checkBox.checked;
@@ -746,7 +752,7 @@ async function tai_TrangThaiMonAn() {
         "<p>Đang tải thông tin....</p>";
       return;
     }
-    const url = `${API_BASE_URL}/api/monan/thucdon?ngay=${encodeURIComponent(ngay)}&maBuoi=${encodeURIComponent(maBuoi)}`;
+    const url = `/api/monan/thucdon?ngay=${encodeURIComponent(ngay)}&maBuoi=${encodeURIComponent(maBuoi)}`;
     const response = await fetch(url);
     const dataSet = await response.json();
 
@@ -771,7 +777,7 @@ let luotthich = null;
 // gọi api nhận dữ liệu chứa số liệu lượt thích để vẽ biểu đồ
 async function lay_DanhSachLuotQuanTam() {
   try {
-    const url = `${API_BASE_URL}/api/luotthich`;
+    const url = `/api/luotthich`;
     const res = await fetch(url);
     const dataSet = await res.json();
 
@@ -900,7 +906,8 @@ function renderSoLieu(like, item) {
 // đọc
 async function loadAdminTable() {
   try {
-    const response = await fetch("http://localhost:3002/api/readuser", {
+    const url = `/api/readuser`;
+    const response = await fetch(url, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
     });
@@ -1041,11 +1048,11 @@ export function createNewAdmin() {
         tenTaiKhoan: tentaikhoan,
       };
 
-      let url = "http://localhost:3002/api/admin/create";
+      let url = `/api/admin/create`;
       let method = "POST";
 
       if (currentAdmin) {
-        url = `http://localhost:3002/api/admin/reset-pwd/${currentAdmin}`;
+        url = `/api/admin/reset-pwd/${currentAdmin}`;
         method = "PUT";
       }
 
@@ -1094,7 +1101,7 @@ async function delAdmin(item) {
     return;
   }
   try {
-    const url = `${API_BASE_URL}/api/admin/trangthai/${item.MaAdmin}`;
+    const url = `/api/admin/trangthai/${item.MaAdmin}`;
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -1130,7 +1137,7 @@ function hienthiLuotTruyCap(soLuot) {
 async function tai_LuotKhachTruyCap(duongDan = "") {
   try {
     const query = duongDan ? `?duongDan=${encodeURIComponent(duongDan)}` : "";
-    const res = await fetch(`${API_BASE_URL}/api/luottruycap/homnay${query}`);
+    const res = await fetch(`/api/luottruycap/homnay${query}`);
     const result = await res.json();
 
     if (res.ok && result.success && result.data) {
@@ -1154,7 +1161,7 @@ async function ghinhanClientGheTrang(
       return;
     }
 
-    const res = await fetch(`${API_BASE_URL}/api/luottruycap`, {
+    const res = await fetch(`/api/luottruycap`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ duongDan }),

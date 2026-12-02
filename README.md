@@ -52,9 +52,10 @@ csn-da24tta-ngohoailinh-qlthucdon/
 │   ├───assets
 │   │   ├───css
 │   │   ├───images
-│   │   └───js
+│   │   └───font
 │   ├───db
 │   ├───html # Các trang giao diện HTML/EJS/Razor
+│   ├───server.js # node.js
 │   └───index.html
 ├───soft
 ├───src

@@ -267,10 +267,10 @@ BEGIN
 END
 
 DECLARE @query NVARCHAR(100)
-SET @query = N'Trà'
+SET @query = N'thuc uong'
 
 SELECT * 
 FROM CHI_TIET_THUC_DON AS A
 LEFT JOIN MONAN AS B ON A.MaMon = B.MaMon
 INNER JOIN NHOMMON AS C ON C.MaNhom = B.MaNhom
-WHERE dbo.ufn_removeMark(B.TenMon) LIKE '%' + dbo.ufn_removeMark(@query) + '%' AND NgayPhucVu = '2026-11-22'
+WHERE NgayPhucVu = '2026-11-27' AND (dbo.ufn_removeMark(B.TenMon) LIKE '%' + dbo.ufn_removeMark(@query) + '%' OR dbo.ufn_removeMark(C.TenNhom) LIKE '%' + dbo.ufn_removeMark(@query) + '%')

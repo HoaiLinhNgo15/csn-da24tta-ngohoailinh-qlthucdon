@@ -52,8 +52,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (typeof khoitao_TimKiem === "function") khoitao_TimKiem();
 });
 
-const API_BASE_URL = "http://localhost:3002";
-
 //======================= LẤY DỮ LIỆU ĐƯA VÀO SLIDER ===========================
 
 // hàm render món cho slider
@@ -152,7 +150,7 @@ function renderSlider(listMon) {
 
 async function tai_Slider() {
   try {
-    const url = `${API_BASE_URL}/api/luotthich`;
+    const url = `/api/luotthich`;
 
     const res = await fetch(url);
     const dataSet = await res.json();
@@ -263,7 +261,13 @@ function renderThucDon(listMon) {
     input.type = "checkbox";
     input.id = item.MaMon;
     const span = document.createElement("span");
-    span.innerHTML = "&#9825; quan tâm";
+    const isLiked = localStorage.getItem(`liked_${item.MaChiTiet}`) === "1";
+    if (isLiked) {
+      span.innerHTML = "&#10084; Đã quan tâm";
+      input.checked = true;
+    } else {
+      span.innerHTML = "&#9825; quan tâm";
+    }
 
     label.addEventListener("click", (e) => {
       e.stopPropagation(); // Ngăn click nổi bọt lên .card mở popup
@@ -285,14 +289,14 @@ function renderThucDon(listMon) {
     card.dataset.MaMon = item.MaMon;
     card.addEventListener("click", () => {
       showPopUp("container-detail");
-      showChiTietMon(card.dataset.MaMon);
+      showChiTietMon(card.dataset.MaMon, card.dataset.MaCT);
     });
 
     container.appendChild(card);
   }
 }
 
-async function tai_ThucDon() {
+export async function tai_ThucDon() {
   const inputNhom = document.querySelector('input[name="nhommon"]:checked');
   const inputNgay = document.querySelector(
     'input[name="ngaytrongtuan"]:checked',
@@ -314,10 +318,10 @@ async function tai_ThucDon() {
       return;
     }
 
-    let url = `${API_BASE_URL}/api/trangchu/thucdon?ngay=${ngay}&maBuoi=${maBuoi}`;
+    let url = `/api/trangchu/thucdon?ngay=${ngay}&maBuoi=${maBuoi}`;
 
     if (String(maNhom) !== "All") {
-      url = `${API_BASE_URL}/api/trangchu/thucdon?maNhom=${maNhom}&ngay=${ngay}&maBuoi=${maBuoi}`;
+      url = `/api/trangchu/thucdon?maNhom=${maNhom}&ngay=${ngay}&maBuoi=${maBuoi}`;
     }
 
     const res = await fetch(url);
@@ -357,14 +361,15 @@ async function capnhatLuotthich(id, maCT) {
     return;
   }
 
-  likebtn.disable = true;
+  likebtn.disabled = true;
+  const isLiked = likebtn.checked;
 
   try {
     let url;
     if (likebtn.checked) {
-      url = `${API_BASE_URL}/api/trangchu/luotquantam?liked=true&maCT=${encodeURIComponent(maCT)}`;
+      url = `/api/trangchu/luotquantam?liked=true&maCT=${encodeURIComponent(maCT)}`;
     } else {
-      url = `${API_BASE_URL}/api/trangchu/luotquantam?liked=false&maCT=${encodeURIComponent(maCT)}`;
+      url = `/api/trangchu/luotquantam?liked=false&maCT=${encodeURIComponent(maCT)}`;
     }
 
     const res = await fetch(url, {
@@ -374,6 +379,11 @@ async function capnhatLuotthich(id, maCT) {
     const result = await res.json();
 
     if (result.success) {
+      if (isLiked) {
+        localStorage.setItem(`liked_${maCT}`, "1");
+      } else {
+        localStorage.removeItem(`liked_${maCT}`);
+      }
       console.log(
         result.message +
           " Mã chi tiết: " +
@@ -381,8 +391,20 @@ async function capnhatLuotthich(id, maCT) {
           " Lượt quan tâm mới: " +
           result.data.LuotQuanTam,
       );
+
+      //đồng bộ lượt quan tâm
+      if (id === "btn-quantam") {
+        const outsideBtn = document.getElementById(`like-checkbox-${maCT}`);
+        const outsideHeart = document.getElementById(`icon-heart-${maCT}`);
+        if (outsideBtn) {
+          outsideBtn.checked = isLiked;
+          if (outsideHeart)
+            capnhatGiaoDienNut(`like-checkbox-${maCT}`, outsideHeart);
+        }
+      }
       if (typeof tai_Slider === "function") tai_Slider();
     } else {
+      likebtn.checked = !isLiked;
       console.log(result.message);
     }
   } catch (err) {
@@ -391,12 +413,12 @@ async function capnhatLuotthich(id, maCT) {
       err,
     );
   } finally {
-    likebtn.disable = false;
+    likebtn.disabled = false;
   }
 }
 
 // hàm hiển thị chi tiết món ăn
-async function showChiTietMon(maMon) {
+async function showChiTietMon(maMon, maCT) {
   const eleIMG = document.getElementById("chitiet-hinhanh");
   const eleTenMon = document.getElementById("tenmon-monan");
   const eleGiaBan = document.getElementById("giaban-monan");
@@ -419,7 +441,8 @@ async function showChiTietMon(maMon) {
     !inputNgay ||
     !maMon ||
     !eleInput ||
-    !eleIcon
+    !eleIcon ||
+    !maCT
   ) {
     console.error("Không truy cập được các phần tử hiển thị!");
     return;
@@ -436,7 +459,7 @@ async function showChiTietMon(maMon) {
 
   const ngay = getDateOfCurrentWeek(inputNgay.dataset.day);
   try {
-    let url = `${API_BASE_URL}/api/trangchu/chitietmonan?maMon=${encodeURIComponent(maMon)}&ngay=${encodeURIComponent(ngay)}`;
+    let url = `/api/trangchu/chitietmonan?maMon=${encodeURIComponent(maMon)}&ngay=${encodeURIComponent(ngay)}`;
     const res = await fetch(url);
     const dataSet = await res.json();
 
@@ -452,7 +475,9 @@ async function showChiTietMon(maMon) {
     }
 
     const listMon = dataSet.data;
-    const MonAn = listMon[0];
+    const MonAn =
+      listMon.find((item) => String(item.MaChiTiet) === String(maCT)) ||
+      listMon[0];
 
     eleIMG.src = MonAn.HinhAnh || "";
     eleIMG.alt = MonAn.TenMon || "";
@@ -481,10 +506,10 @@ async function showChiTietMon(maMon) {
       eleStatus.textContent = "Hết món";
     }
 
-    eleInput.dataset.maChiTiet = MonAn.MaChiTiet || "";
+    const currentMaCT = MonAn.MaChiTiet || maCT;
+    eleInput.dataset.maChiTiet = currentMaCT;
     const daThich =
-      MonAn.MaChiTiet &&
-      localStorage.getItem(`liked_${MonAn.MaChiTiet}`) === "1";
+      currentMaCT && localStorage.getItem(`liked_${currentMaCT}`) === "1";
     eleInput.checked = Boolean(daThich);
     capnhatGiaoDienNut("btn-quantam", eleIcon);
   } catch (err) {
@@ -507,7 +532,7 @@ async function ghinhanClientGheTrang(duongDan = URL_TRANGCHU || "/") {
       return;
     }
 
-    const res = await fetch(`${API_BASE_URL}/api/luottruycap`, {
+    const res = await fetch(`/api/luottruycap`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ duongDan }),
@@ -562,7 +587,7 @@ async function xulyTimKiem() {
   containerMon.innerHTML = "<p>Đang tìm món....</p>";
 
   try {
-    let url = `${API_BASE_URL}/api/trangchu/timkiemmonan?tukhoa=${encodeURIComponent(tukhoa)}`;
+    let url = `/api/trangchu/timkiemmonan?tukhoa=${encodeURIComponent(tukhoa)}`;
     if (ngay) {
       url += `&ngay=${encodeURIComponent(ngay)}`;
     }
@@ -672,3 +697,4 @@ export function showPopUp(id) {
 
 window.hidePopUp = hidePopUp;
 window.showPopUp = showPopUp;
+window.tai_ThucDon = tai_ThucDon;
