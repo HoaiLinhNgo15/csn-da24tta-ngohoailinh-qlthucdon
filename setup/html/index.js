@@ -647,6 +647,20 @@ function khoitao_TimKiem() {
 }
 //------------------------------------------------------------------------------
 
+//================ Thực hiện cập nhật dữ liệu luôn tươi mới ====================
+const eventSources = new EventSource("/api/events/thucdon");
+
+eventSources.onmessage = (event) => {
+  const data = JSON.parse(event.data);
+  if (data.type === "MENU-UPDATED") {
+    tai_ThucDon();
+    if (typeof tai_Slider === "function") {
+      tai_Slider();
+    }
+  }
+};
+//------------------------------------------------------------------------------
+
 //============================== HÀM DÙNG CHUNG ================================
 
 // hàm khởi tạo sự kiện cho popup chi tiết món ăn

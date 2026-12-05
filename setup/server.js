@@ -186,6 +186,7 @@ app.post("/api/createmonan", upload.single("hinhAnh"), async (req, res) => {
         `INSERT INTO MONAN (MaMon, TenMon, HinhAnh, MoTa, GiaBan, MaNhom) VALUES (@MaMon, @TenMon, @HinhAnh, @MoTa, @GiaBan, @MaNhom)`,
       );
 
+    thongbao_CapNhatThucDon();
     return res.json({
       success: true,
       message: `Thêm món ăn thành công với mã ${nextMaMon}!`,
@@ -276,6 +277,7 @@ app.put("/api/monan/:maMon", upload.single("hinhAnh"), async (req, res) => {
       });
     }
 
+    thongbao_CapNhatThucDon();
     return res.json({
       success: true,
       message: `Cập nhật món ăn có mã ${maMon} thành công!`,
@@ -333,6 +335,7 @@ app.delete("/api/monan/:maMon", async (req, res) => {
 
     await transaction.commit();
 
+    thongbao_CapNhatThucDon();
     return res.json({
       success: true,
       message: `Đã xóa thành công món ăn có mã ${maMon} (xóa ${deletedMenuRows} dòng trong thực đơn)`,
@@ -482,6 +485,7 @@ app.post("/api/thucdon/themmon", async (req, res) => {
         "INSERT INTO CHI_TIET_THUC_DON (MaChiTiet, MaMon, NgayPhucVu, MaBuoi) VALUES (@MaChiTiet, @MaMon, @NgayPhucVu, @MaBuoi)",
       );
 
+    thongbao_CapNhatThucDon();
     return res.json({
       success: true,
       message: "Thêm thành công món ăn vào thực đơn",
@@ -515,6 +519,8 @@ app.delete("/api/thucdon/xoamon", async (req, res) => {
       .query(
         "DELETE FROM CHI_TIET_THUC_DON WHERE MaMon = @MaMon AND NgayPhucVu = @NgayPhucVu AND MaBuoi = @MaBuoi",
       );
+
+    thongbao_CapNhatThucDon();
     return res.json({
       success: true,
       message: "Xóa món này ra khỏi thực đơn thành công!",
@@ -578,6 +584,7 @@ app.post("/api/thucdon/capnhattrangthai", async (req, res) => {
       });
     }
 
+    thongbao_CapNhatThucDon();
     return res.json({
       success: true,
       message: "Cập nhật món ăn thành công!",
@@ -1109,6 +1116,29 @@ app.get("/api/trangchu/timkiemmonan", async (req, res) => {
     });
   }
 });
+
+//=========== QUẢN LÝ VIỆC TẢI LẠI THỰC ĐƠN Ở TRANG CHỦ ========================
+// dùng Server-Sent Events giúp BroadcastChanel gửi các cập mới đến trang chủ thay cho socket.io
+// Tạo danh sách lưu cách trình duyệt đang mở Trang chủ
+let menuClients = [];
+app.get("/api/events/thucdon", (req, res) => {
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+
+  menuClients.push(res);
+  req.on("close", () => {
+    menuClients = menuClients.filter((client) => client !== res);
+  });
+});
+
+function thongbao_CapNhatThucDon() {
+  menuClients.forEach((client) => {
+    client.write(`data: ${JSON.stringify({ type: "MENU-UPDATED" })}\n\n`);
+  });
+}
+//------------------------------------------------------------------------------
+
 //------------------------------------------------------------------------------
 //Khai báo port và host name;
 const port = process.env.PORT || 8082;
@@ -1124,7 +1154,6 @@ app.get("api/env", (req, res) => {
 app.get("/", (req, res) => {
   res.send("Chào mừng bạn đến với hệ thống Quản lý Canteen!");
 });
-
 
 app.listen(port, hostname, () => {
   console.log(
