@@ -1093,7 +1093,7 @@ app.get("/api/trangchu/timkiemmonan", async (req, res) => {
       INNER JOIN NHOMMON AS C ON C.MaNhom = B.MaNhom
       WHERE A.NgayPhucVu = @NgayPhucVu 
         AND (dbo.ufn_removeMark(B.TenMon) LIKE '%' + dbo.ufn_removeMark(@TuKhoa) + '%'
-          OR dbo.ufn_removeMark(C.TenNhom) LIKE '%' + dbo.ufn_removeMark(@TuKhoa) + '%')
+        OR dbo.ufn_removeMark(C.TenNhom) LIKE '%' + dbo.ufn_removeMark(@TuKhoa) + '%')
       `);
 
     if (!result.recordset || result.recordset.length === 0) {

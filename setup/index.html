@@ -4,6 +4,7 @@
   <head>
     <title>Thực đơn căn tin TVU</title>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link href="assets/css/style.css" rel="StyleSheet" />
     <link rel="stylesheet" href="assets/font/themify-icons/themify-icons.css" />
   </head>
@@ -49,6 +50,11 @@
         </div>
         <div id="header-loginadmin">
           <a href="html/login.html" target="_blank">Đăng nhập quản trị</a>
+        </div>
+        <div id="header-boxes">
+          <button onclick="showMenu('header-nav')">
+            <i class="ti-menu"></i>
+          </button>
         </div>
       </div>
 
@@ -286,14 +292,14 @@
               value="B03"
             />Buổi chiều</label
           >
-          <label for="buoitoi"
+          <!-- <label for="buoitoi"
             ><input
               type="radio"
               name="buoitrongngay"
               id="buoitoi"
               value="B04"
             />Buổi tối</label
-          >
+          > -->
         </div>
       </div>
       <div id="dishes-container">
@@ -435,7 +441,7 @@
         <div id="thongtin-cantin" class="footer-column">
           <div>
             <img src="assets/images/logoDA.png" alt="logoWeb" />
-            <h2>Căn tin<br />trường học</h2>
+            <h2>Căn tin trường học</h2>
           </div>
           <p>
             Hệ thống tra cứu thực đơn & món ăn hàng ngày dành cho sinh viên, học
@@ -469,7 +475,7 @@
         </div>
       </div>
       <div id="copy-right">
-        <p>@2026 Ngô Hoài Linh. Đồ án cơ sở ngành</p>
+        <p>&copy; 2026 Ngô Hoài Linh. Đồ án cơ sở ngành</p>
         <a href="html/login.html" target="_blank"
           ><i class="ti-lock"></i> quản trị viên</a
         >

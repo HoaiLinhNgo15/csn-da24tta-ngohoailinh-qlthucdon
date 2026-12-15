@@ -1091,12 +1091,12 @@ async function delAdmin(item) {
     alert("Không thể khóa tài khoản đang đăng nhập!");
     return;
   }
-  if (item.MaAdmin == 1) {
+  if (item.MaAdmin === 1) {
     alert("Không thể khóa tài khoản này!");
     return;
   }
 
-  if (user.id != 1) {
+  if (user.id !== 1) {
     alert("Bạn không có quyền khóa tài khoản khác!");
     return;
   }

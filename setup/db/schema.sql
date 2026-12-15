@@ -7,7 +7,7 @@ GO
 IF NOT EXISTS (
 	SELECT *
 	FROM sys.objects
-	WHERE object_id = OBJECT_ID(N'[dbo.NHOMMON]') AND type in (N'U')
+	WHERE object_id = OBJECT_ID(N'[dbo].[NHOMMON]') AND type in (N'U')
 )
 BEGIN
 CREATE TABLE NHOMMON (
@@ -20,7 +20,7 @@ GO
 IF NOT EXISTS (
 	SELECT *
 	FROM sys.objects
-	WHERE object_id = OBJECT_ID(N'[dbo.MONAN]') AND type in (N'U')
+	WHERE object_id = OBJECT_ID(N'[dbo].[MONAN]') AND type in (N'U')
 )
 BEGIN
 CREATE TABLE MONAN (
@@ -37,7 +37,7 @@ GO
 IF NOT EXISTS (
 	SELECT *
 	FROM sys.objects
-	WHERE object_id = OBJECT_ID(N'[dbo.TD_BUOI]') AND type in (N'U')
+	WHERE object_id = OBJECT_ID(N'[dbo].[TD_BUOI]') AND type in (N'U')
 )
 BEGIN
 CREATE TABLE TD_BUOI (
@@ -50,7 +50,7 @@ GO
 IF NOT EXISTS (
 	SELECT *
 	FROM sys.objects
-	WHERE object_id = OBJECT_ID(N'[dbo.CHI_TIET_THUC_DON]') AND type in (N'U')
+	WHERE object_id = OBJECT_ID(N'[dbo].[CHI_TIET_THUC_DON]') AND type in (N'U')
 )
 BEGIN
 CREATE TABLE CHI_TIET_THUC_DON (
@@ -67,7 +67,7 @@ GO
 IF NOT EXISTS(
 	SELECT *
 	FROM sys.objects
-	WHERE object_id = OBJECT_ID(N'[dbo.ADMINISTRATOR]') AND type in (N'U')
+	WHERE object_id = OBJECT_ID(N'[dbo].[ADMINISTRATOR]') AND type in (N'U')
 )
 BEGIN
 CREATE TABLE ADMINISTRATOR(
@@ -87,7 +87,7 @@ GO
 IF NOT EXISTS (
 	SELECT *
 	FROM sys.objects
-	WHERE object_id = OBJECT_ID(N'[dbo.LUOT_TRUY_CAP_NGAY') AND type in (N'U')
+	WHERE object_id = OBJECT_ID(N'[dbo].[LUOT_TRUY_CAP_NGAY') AND type in (N'U')
 )
 BEGIN
 CREATE TABLE LUOT_TRUY_CAP_NGAY (

@@ -22,6 +22,8 @@ document.addEventListener("DOMContentLoaded", () => {
   if (input_buoi) {
     input_buoi.checked = true;
   } else {
+    document.getElementById("dishes-container").innerHTML =
+      "<p>Hiện tại không có món nào trong thực đơn</p>";
     console.warn("Không tìm thấy input buổi:", buoi_id);
   }
 
@@ -709,6 +711,22 @@ export function showPopUp(id) {
   }
 }
 
+export function showMenu(id) {
+  const menu = document.getElementById(id);
+  if (!menu) {
+    return;
+  }
+  const isShow = window.getComputedStyle(menu).opacity === "1" ? true : false;
+  if (isShow === true) {
+    menu.style.opacity = "0";
+    menu.style.visibility = "hidden";
+    return;
+  }
+  menu.style.opacity = "1";
+  menu.style.visibility = "visible";
+}
+
 window.hidePopUp = hidePopUp;
 window.showPopUp = showPopUp;
 window.tai_ThucDon = tai_ThucDon;
+window.showMenu = showMenu;
