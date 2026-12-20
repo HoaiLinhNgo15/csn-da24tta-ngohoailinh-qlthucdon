@@ -104,7 +104,13 @@
                 <i class="ti-pencil-alt"></i>
                 Thêm/sửa món ăn
               </h3>
-              <div id="header-close" onclick="hideFrm('update-container')">
+              <div
+                id="header-close"
+                onclick="
+                  hideFrm('update-container');
+                  resetFrm('frm-update');
+                "
+              >
                 <i class="ti-close btn"></i>
               </div>
             </div>
@@ -127,7 +133,7 @@
                 />
                 <datalist id="Nhommon">
                   <option value="Món chính"></option>
-                  <option value="Món phụ"></option>
+                  <option value="Món nước"></option>
                   <option value="Tráng miệng"></option>
                   <option value="Thức uống"></option>
                 </datalist>
@@ -151,7 +157,10 @@
                   <button
                     class="btn"
                     id="btn-space"
-                    onclick="hideFrm('update-container')"
+                    onclick="
+                      hideFrm('update-container');
+                      resetFrm('frm-update');
+                    "
                   >
                     Hủy bỏ
                   </button>
@@ -293,7 +302,7 @@
                 <h3 class="subtitle-ds">Danh sách đã chọn</h3>
                 <!--Tạo thẻ món ăn-->
                 <div class="container-card" id="danhsachthedachon">
-                  <div class="card-monan thucdon">
+                  <!-- <div class="card-monan thucdon">
                     <img
                       src="/assets/images/comtam.png"
                       alt="Hình ảnh cơm tấm"
@@ -339,7 +348,7 @@
                       alt="Hình ảnh cơm tấm"
                     />
                     <p class="tenmon">Cơm tấm</p>
-                  </div>
+                  </div> -->
                 </div>
               </div>
             </div>

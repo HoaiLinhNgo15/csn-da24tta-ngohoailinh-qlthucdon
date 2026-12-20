@@ -22,8 +22,10 @@ document.addEventListener("DOMContentLoaded", () => {
   if (input_buoi) {
     input_buoi.checked = true;
   } else {
-    document.getElementById("dishes-container").innerHTML =
-      "<p>Hiện tại không có món nào trong thực đơn</p>";
+    const container = document.getElementById("dishes-container");
+    if (!container) return;
+
+    container.innerHTML = `<p>Hiện tại ngoài giờ phục vụ của căn tin!</p>`;
     console.warn("Không tìm thấy input buổi:", buoi_id);
   }
 

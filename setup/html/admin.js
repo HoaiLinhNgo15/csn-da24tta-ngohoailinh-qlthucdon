@@ -116,7 +116,7 @@ export function chuanbiForm(item) {
 
   const reverseNhomMap = {
     N01: "Món chính",
-    N02: "Món phụ",
+    N02: "Món nước",
     N03: "Tráng miệng",
     N04: "Thức uống",
   };
@@ -155,7 +155,7 @@ export function capnhatMonAn() {
   //Bảng ánh xạ mã nhóm
   const nhomMonMap = {
     "Món chính": "N01",
-    "Món phụ": "N02",
+    "Món nước": "N02",
     "Tráng miệng": "N03",
     "Thức uống": "N04",
   };
@@ -166,13 +166,14 @@ export function capnhatMonAn() {
 
     const _tenmon = Tenmon.value.trim();
     const _nhommon = Nhommon.value.trim();
-    const _giaban = Giaban.value.trim();
+    //const _giaban = Giaban.value.trim();
+    const cleanCost = Giaban.value.trim().replace(/[,.]/g, "");
     const _mota = Mota.value.trim();
     //const _hinhanh = Hinhanh.value.trim();
     const _hinhanh = Hinhanh.files[0];
 
     //kiểm tra các ô đã được điền đủ thông tin hay chưa
-    if (!_tenmon || !_nhommon || !_giaban || !_mota) {
+    if (!_tenmon || !_nhommon || !cleanCost || !_mota) {
       showError("Vui lòng điền đầy đủ thông tin món ăn!");
       return;
     }
@@ -182,6 +183,13 @@ export function capnhatMonAn() {
       showError(
         "Nhóm món không hợp lệ! Vui lòng chọn đúng theo danh sách gợi ý!",
       );
+      return;
+    }
+
+    const cost = Number(cleanCost);
+
+    if (cleanCost === "" || isNaN(cost) || cost <= 0) {
+      showError("Giá bán nhập vào không hợp lệ! Vui lòng nhập số lơn hơn 0!");
       return;
     }
 
@@ -205,7 +213,7 @@ export function capnhatMonAn() {
       formData.append("tenMon", _tenmon);
       formData.append("hinhAnh", _hinhanh);
       formData.append("moTa", _mota);
-      formData.append("giaBan", parseFloat(_giaban));
+      formData.append("giaBan", parseFloat(cost));
       formData.append("maNhom", _manhom);
 
       let url = `/api/createmonan`;
@@ -1248,6 +1256,13 @@ export function hideFrm(id) {
   element.style.display = "none";
 }
 
+export function resetFrm(id) {
+  const frm = document.getElementById(id);
+  frm.reset();
+  document.getElementById("Error-message").innerHTML = "";
+  document.getElementById("preview-anh").style.display = "none";
+}
+
 //export các hàm đã viết ra trang admin.html
 window.logoutforAdmin = logoutforAdmin;
 window.showElementById = showElementById;
@@ -1259,3 +1274,4 @@ window.chuanbiForm = chuanbiForm;
 window.createNewAdmin = createNewAdmin;
 window.themThucDon = themThucDon;
 window.xoaThucDon = xoaThucDon;
+window.resetFrm = resetFrm;

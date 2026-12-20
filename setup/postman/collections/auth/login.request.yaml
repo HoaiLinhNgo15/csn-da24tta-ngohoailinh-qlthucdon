@@ -1,0 +1,14 @@
+$kind: http-request
+name: login
+url: http://localhost:3002/api/login
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"username\": \"admin\",\r
+
+    \    \"password\" : \"admin123\"\r
+
+    }"
+order: 1797780023379

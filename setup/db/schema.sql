@@ -99,6 +99,7 @@ CREATE TABLE LUOT_TRUY_CAP_NGAY (
 END
 GO
 
+-- truy van ADMINISTRATOR ------------------------------------------------------------------
 IF NOT EXISTS (
 	SELECT * 
 	FROM ADMINISTRATOR 
@@ -122,6 +123,8 @@ IF NOT EXISTS (
 BEGIN 
 	INSERT INTO ADMINISTRATOR (TenDangNhap, MatKhau, HoTen, Email, Trangthai) VALUES ('admin1', 'admin123', N'Quản trị viên 1', 'admin1@cantin.edu.vn', 1); 
 END
+
+-- truy van NHOMMON ------------------------------------------------------------------------
 GO 
 
 INSERT INTO NHOMMON (MaNhom, TenNhom) VALUES ('N01', N'Mon chinh');
@@ -130,15 +133,17 @@ INSERT INTO NHOMMON (MaNhom, TenNhom) VALUES ('N03', N'Trang mieng');
 INSERT INTO NHOMMON (MaNhom, TenNhom) VALUES ('N04', N'Thuc uong');
 
 update NHOMMON 
-SET TenNhom = N'Món chính'
-where MaNhom = 'N01'
+SET TenNhom = N'Món nước'
+where MaNhom = 'N02'
 
 select * from NHOMMON
+
+
+-- truy van MONAN ------------------------------------------------------------------------
 
 INSERT INTO MONAN(MaMon, TenMon, HinhAnh, MoTa, GiaBan, MaNhom) VALUES ('MA001', N'Com suon', N'images/', N'Com trang, suon heo nuong, rau luoc, canh', 30000, 'N01');
 INSERT INTO MONAN(MaMon, TenMon, HinhAnh, MoTa, GiaBan, MaNhom) VALUES ('MA002', N'Hoa qua got san', N'images/', N'cac loai trai cay theo mua', 50000, 'N03');
 
----neu chua ton tai record nao co MaMon la MA003 trong bang MONAN thi them moi vao
 if not exists (
 	select * 
 	from MONAN
@@ -274,3 +279,38 @@ FROM CHI_TIET_THUC_DON AS A
 LEFT JOIN MONAN AS B ON A.MaMon = B.MaMon
 INNER JOIN NHOMMON AS C ON C.MaNhom = B.MaNhom
 WHERE NgayPhucVu = '2026-11-27' AND (dbo.ufn_removeMark(B.TenMon) LIKE '%' + dbo.ufn_removeMark(@query) + '%' OR dbo.ufn_removeMark(C.TenNhom) LIKE '%' + dbo.ufn_removeMark(@query) + '%')
+
+DECLARE @TuKhoa NVARCHAR(100)
+SET @TuKhoa = N'thuc uong'
+DECLARE @NgayPhucVu NVARCHAR(100)
+SET @NgayPhucVu = N'2026-12-15'
+
+SELECT 
+    MaChiTiet, MaMon, NgayPhucVu, TrangThai, TenMon, TenNhom, HinhAnh, MoTa, GiaBan
+FROM (
+    SELECT 
+        A.MaChiTiet, 
+        A.MaMon, 
+        A.NgayPhucVu, 
+        A.TrangThai, 
+        B.TenMon, 
+        C.TenNhom, 
+        B.HinhAnh, 
+        B.MoTa, 
+        B.GiaBan,
+        ROW_NUMBER() OVER (
+            PARTITION BY A.MaMon 
+            ORDER BY A.TrangThai DESC, A.MaChiTiet ASC
+        ) AS RowNum
+    FROM CHI_TIET_THUC_DON AS A
+    INNER JOIN MONAN AS B ON A.MaMon = B.MaMon
+    INNER JOIN NHOMMON AS C ON C.MaNhom = B.MaNhom
+    INNER JOIN TD_BUOI AS D ON D.MaBuoi = A.MaBuoi
+    WHERE CAST(A.NgayPhucVu AS DATE) = CAST(@NgayPhucVu AS DATE)
+      AND (
+          dbo.ufn_removeMark(B.TenMon) LIKE '%' + dbo.ufn_removeMark(@TuKhoa) + '%'
+          OR dbo.ufn_removeMark(C.TenNhom) LIKE '%' + dbo.ufn_removeMark(@TuKhoa) + '%'
+          OR dbo.ufn_removeMark(D.TenBuoi) LIKE '%' + dbo.ufn_removeMark(@TuKhoa) + '%'
+      )
+) AS Sub
+WHERE RowNum = 1;

@@ -178,8 +178,8 @@ app.post("/api/createmonan", upload.single("hinhAnh"), async (req, res) => {
       .request()
       .input("MaMon", sql.VarChar(10), nextMaMon)
       .input("TenMon", sql.NVarChar(100), tenMon)
-      .input("HinhAnh", sql.NVarChar(50), duongdananh)
-      .input("MoTa", sql.NVarChar(255), moTa)
+      .input("HinhAnh", sql.NVarChar(500), duongdananh)
+      .input("MoTa", sql.NVarChar(sql.MAX), moTa)
       .input("GiaBan", sql.Decimal(18, 2), giaBan)
       .input("MaNhom", sql.VarChar(10), maNhom)
       .query(
