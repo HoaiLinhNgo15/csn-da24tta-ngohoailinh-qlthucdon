@@ -26,7 +26,7 @@ BEGIN
 CREATE TABLE MONAN (
 	MaMon VARCHAR(10) PRIMARY KEY NOT NULL,
 	TenMon NVARCHAR(100) not null,
-	HinhAnh NVARCHAR(255) not null,
+	HinhAnh NVARCHAR(MAX) not null,
 	MoTa NVARCHAR(MAX),
 	GiaBan decimal(18,2) not null,
 	MaNhom VARCHAR(10) FOREIGN KEY REFERENCES NHOMMON(MaNhom)
@@ -134,7 +134,7 @@ INSERT INTO NHOMMON (MaNhom, TenNhom) VALUES ('N04', N'Thuc uong');
 
 update NHOMMON 
 SET TenNhom = N'Món nước'
-where MaNhom = 'N02'
+where MaNhom = 'N03'
 
 select * from NHOMMON
 
@@ -142,7 +142,11 @@ select * from NHOMMON
 -- truy van MONAN ------------------------------------------------------------------------
 
 INSERT INTO MONAN(MaMon, TenMon, HinhAnh, MoTa, GiaBan, MaNhom) VALUES ('MA001', N'Com suon', N'images/', N'Com trang, suon heo nuong, rau luoc, canh', 30000, 'N01');
-INSERT INTO MONAN(MaMon, TenMon, HinhAnh, MoTa, GiaBan, MaNhom) VALUES ('MA002', N'Hoa qua got san', N'images/', N'cac loai trai cay theo mua', 50000, 'N03');
+INSERT INTO MONAN(MaMon, TenMon, HinhAnh, MoTa, GiaBan, MaNhom) VALUES ('MA002', N'Cơm tấm sườn bì chả', N'\assets\images\com-ga-xoi-mo.jpg', N'Cơm tấm sườn bì chả mang đậm hương vị ẩm thực Sài Gòn truyền thống, là lựa chọn lý tưởng cho bữa trưa cần nhiều năng lượng học tập và làm việc. Hạt cơm tấm nấu tơi xốp vừa độ, kết hợp cùng miếng sườn heo nướng ướp gia vị đậm đà, phần bì heo thái sợi mỏng trộn thính gạo rang thơm bùi và miếng chả trứng hấp mềm mịn béo ngậy từ thịt băm, mộc nhĩ, bún tàu. Trên bề mặt cơm được rưới thêm mỡ hành xanh mướt và tóp mỡ giòn rụm tạo điểm nhấn béo thơm khó cưỡng. Món ăn đi kèm đồ chua, cà chua, dưa leo thái lát và chén nước mắm tỏi ớt sánh nhẹ, mang đến sự hòa quyện hài hòa giữa vị mặn, ngọt, chua và béo trong từng muỗng cơm.
+', 35000, 'N01');
+
+ALTER TABLE MONAN
+ALTER COLUMN HinhAnh NVARCHAR(500);
 
 if not exists (
 	select * 

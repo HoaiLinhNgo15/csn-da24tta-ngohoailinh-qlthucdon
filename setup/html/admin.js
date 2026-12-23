@@ -796,8 +796,14 @@ async function lay_DanhSachLuotQuanTam() {
       return;
     }
 
-    ve_BieuDoLuotThich(dataSet.data);
-    renderBXH(dataSet.data);
+    let top5 = [];
+    const limit = Math.min(5, dataSet.data.length);
+    for (let i = 0; i < limit; i++) {
+      top5.push(dataSet.data[i]);
+    }
+
+    ve_BieuDoLuotThich(top5);
+    renderBXH(top5);
   } catch (err) {
     console.error("Không thể kết nối tới server: ", err);
   }

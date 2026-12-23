@@ -260,7 +260,7 @@ app.put("/api/monan/:maMon", upload.single("hinhAnh"), async (req, res) => {
       .input("TenMon", sql.NVarChar(100), tenMon)
       .input("GiaBan", sql.Decimal(18, 2), giaBan)
       .input("HinhAnh", sql.NVarChar(255), DuongDanAnh)
-      .input("MoTa", sql.NVarChar(100), moTa)
+      .input("MoTa", sql.NVarChar(sql.MAX), moTa)
       .input("MaNhom", sql.VarChar(10), maNhom).query(`
         UPDATE MONAN
         SET TenMon = @TenMon, GiaBan = @GiaBan, HinhAnh = @HinhAnh, MoTa = @MoTa, MaNhom = @MaNhom

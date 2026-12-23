@@ -84,13 +84,14 @@ function renderSlider(listMon) {
 
     const image = document.createElement("div");
     image.className = "image-dish";
-    image.style.backgroundImage = `url(${item.HinhAnh})`;
+    //image.style.backgroundImage = `url(${item.HinhAnh})`;
 
     const tenmon = document.createElement("span");
     tenmon.className = "tenMon";
     tenmon.textContent = item.TenMon;
 
     const divLikes = document.createElement("div");
+    divLikes.className = "hot-luotthich";
     const iconHeart = document.createElement("span");
     iconHeart.innerHTML = "&#10084; ";
     iconHeart.style.color = "#f00";
@@ -102,6 +103,11 @@ function renderSlider(listMon) {
     divLikes.appendChild(iconHeart);
     divLikes.appendChild(likes);
 
+    const img = document.createElement("img");
+    img.src = item.HinhAnh;
+    img.alt = item.TenMon;
+
+    image.appendChild(img);
     image.appendChild(tenmon);
     image.appendChild(divLikes);
 
